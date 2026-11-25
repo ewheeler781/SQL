@@ -1,0 +1,66 @@
+--find the total sales per customer (stand alone CTE)
+    WITH cte_totalsales AS
+        (
+        SELECT 
+        customerid,
+        SUM(sales) AS totalsales
+        FROM sales.orders
+        GROUP BY customerid
+        ORDER BY customerid
+        )
+
+  --find the last order date for each customer (stand alone CTE)
+    , cte_last_order AS
+        (
+        SELECT
+        customerid,
+        MAX(orderdate) AS lastorder
+        FROM sales.orders
+        GROUP BY customerid
+        )
+
+  -- rank customers based on total sales per customer (nested CTE)
+    , cte_customer_rank AS
+        (
+        SELECT 
+        customerid,
+        totalsales,
+        RANK() OVER(ORDER BY totalsales DESC) AS customerrank
+        FROM
+        cte_totalsales
+        )
+
+  --segment customers based on their total sales (nested CTE)
+    , cte_customer_sagments AS
+      (
+      SELECT
+      customerid,
+      CASE WHEN totalsales > 100 THEN 'high'
+          WHEN totalsales > 80 THEN 'medium'
+          ELSE 'low'
+      END AS customersegments
+      FROM
+      cte_totalsales 
+      )
+
+  --main querry
+    SELECT
+    c.customerid,
+    c.firstname,
+    c.lastname,
+      cts.totalsales,
+      clo.lastorder,
+      ccr.customerrank,
+      ccs.customersegments
+    FROM sales.customers c
+      LEFT JOIN cte_totalsales cts 
+        ON cts.customerid = c.customerid
+      LEFT JOIN cte_last_order clo 
+        ON clo.customerid = c.customerid
+      LEFT JOIN cte_customer_rank ccr 
+         ON ccr.customerid = c.customerid
+      LEFT JOIN cte_customer_sagments ccs
+          ON ccs.customerid = c.customerid
+
+
+
