@@ -1,0 +1,19 @@
+CREATE VIEW sales.v_order_details AS
+(SELECT
+  o.orderid,
+  o.orderdate,
+  p.product,
+  p.category,
+  CONCAT_WS(' ',c.firstname, c.lastname) AS customername,
+  c.country AS customerscountry,
+  CONCAT_WS(' ',e.firstname, e.lastname) AS salesname,
+  e.department,
+  o.sales,
+  o.quantity
+FROM sales.orders AS o 
+LEFT JOIN sales.products AS p 
+  ON p.productid = o.productid
+LEFT JOIN sales.customers AS c
+  ON c.customerid = o.customerid
+LEFT JOIN sales.employees AS e
+  ON e.employeeid = o.salespersonid)
