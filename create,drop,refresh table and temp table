@@ -1,0 +1,24 @@
+-- create new table line 5, refresh table line 3
+
+DROP TABLE IF EXISTS sales.monthlyorders;
+
+CREATE TABLE sales.monthlyorders AS
+SELECT
+    DATE_TRUNC('month'::text, orderdate::timestamp)::date AS monthstart,
+    TRIM(TO_CHAR(orderdate, 'Month')) AS ordermonth,
+    COUNT(orderid) AS totalorders
+FROM sales.orders
+GROUP BY 1, 2
+ORDER BY 1;
+
+
+  --create temp table/difference between
+ 
+  CREATE TEMP TABLE monthlyorders AS
+SELECT
+    DATE_TRUNC('month'::text, orderdate::timestamp)::date AS monthstart,
+    TRIM(TO_CHAR(orderdate, 'Month')) AS ordermonth,
+    COUNT(orderid) AS totalorders
+FROM sales.orders
+GROUP BY 1, 2
+ORDER BY 1;
