@@ -1,4 +1,4 @@
--- create new table line 5, refresh table line 3
+-- create NEW table line 5, refresh table line 3 (update manually)
 
 DROP TABLE IF EXISTS sales.monthlyorders;
 
@@ -12,7 +12,7 @@ GROUP BY 1, 2
 ORDER BY 1;
 
 
-  --create temp table/difference between
+  --create TEMPORARY table/difference between
  
   CREATE TEMP TABLE monthlyorders AS
 SELECT
@@ -22,3 +22,23 @@ SELECT
 FROM sales.orders
 GROUP BY 1, 2
 ORDER BY 1;
+
+
+--convert a manipulated temp table into a perm table
+
+CREATE TEMP TABLE ordersbackup AS
+SELECT * FROM sales.orders;       -- the real permanent table
+
+DELETE FROM ordersbackup WHERE orderid = 1;
+UPDATE ordersbackup SET quantity = 10 WHERE orderid = 2;
+
+CREATE TABLE sales.ordersmodified AS
+SELECT * FROM ordersbackup;
+
+--update manually
+DROP TABLE IF EXISTS sales.ordersmodified;
+CREATE TABLE sales.ordersmodified AS
+SELECT * FROM ordersbackup;
+
+
+
